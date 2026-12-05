@@ -11,7 +11,7 @@ def create_app():
 
     from app import models
     from app.routes import main
-    app.registr_blueprint(main)
+    app.register_blueprint(main)
 
     with app.app_context():
         db.create_all()

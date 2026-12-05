@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>URL Shortener</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+
+                <h1 class="text-center mb-2">Link Shortener</h1>
+                <p class="text-center text-muted mb-4">Paste a long link and get a short one.</p>
+
+                <div class="card shadow-sm p-4">
+
+                    <label class="form-label fw-bold">Long URL</label>
+                    <input type="text" id="urlInput" class="form-control mb-3"
+                        placeholder="https://example.com/very/long/link">
+
+                    <label class="form-label fw-bold">
+                        Custom name <span class="text-muted fw-normal">(optional)</span>
+                    </label>
+                    <div class="input-group mb-3">
+                        <span class="input-group-text" id="hostPrefix"></span>
+                        <input type="text" id="aliasInput" class="form-control" placeholder="my-resume" maxlength="20">
+                    </div>
+
+                    <button id="shortenBtn" class="btn btn-primary w-100">Shorten</button>
+
+                    <div id="error" class="alert alert-danger mt-3 d-none"></div>
+
+                    <div id="result" class="mt-3 d-none">
+                        <label class="form-label fw-bold">Your short link:</label>
+                        <div class="input-group">
+                            <input type="text" id="shortUrl" class="form-control" readonly>
+                            <button id="copyBtn" class="btn btn-outline-secondary">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const urlInput = document.getElementById("urlInput");
+        const aliasInput = document.getElementById("aliasInput");
+        const shortenBtn = document.getElementById("shortenBtn");
+        const errorBox = document.getElementById("error");
+        const resultBox = document.getElementById("result");
+        const shortUrl = document.getElementById("shortUrl");
+        const copyBtn = document.getElementById("copyBtn");
+
+        document.getElementById("hostPrefix").textContent = window.location.host + "/";
+
+        async function shorten() {
+            errorBox.classList.add("d-none");
+            resultBox.classList.add("d-none");
+
+            const url = urlInput.value.trim();
+            const alias = aliasInput.value.trim();
+
+            if (!url) {
+                errorBox.textContent = "Please enter a URL.";
+                errorBox.classList.remove("d-none");
+                return;
+            }
+
+            shortenBtn.disabled = true;
+            shortenBtn.textContent = "Working...";
+
+            try {
+                const response = await fetch("/shorten", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ url: url, alias: alias })
+                });
+                const data = await response.json();
+
+                if (response.ok) {
+                    shortUrl.value = data.short_url;
+                    resultBox.classList.remove("d-none");
+                } else {
+                    errorBox.textContent = data.error || "Something went wrong.";
+                    errorBox.classList.remove("d-none");
+                }
+            } catch (err) {
+                errorBox.textContent = "Could not reach the server.";
+                errorBox.classList.remove("d-none");
+            }
+
+            shortenBtn.disabled = false;
+            shortenBtn.textContent = "Shorten";
+        }
+
+        async function copyLink() {
+            try {
+                await navigator.clipboard.writeText(shortUrl.value);
+                copyBtn.textContent = "Copied!";
+            } catch (err) {
+                shortUrl.select();
+                document.execCommand("copy");
+                copyBtn.textContent = "Copied!";
+            }
+            setTimeout(() => { copyBtn.textContent = "Copy"; }, 1500);
+        }
+
+        shortenBtn.addEventListener("click", shorten);
+        copyBtn.addEventListener("click", copyLink);
+        urlInput.addEventListener("keydown", (e) => { if (e.key === "Enter") shorten(); });
+        aliasInput.addEventListener("keydown", (e) => { if (e.key === "Enter") shorten(); });
+    </script>
+</body>
