@@ -1,10 +1,11 @@
 import os
 
-basedir= os.path.abspath(os.path.dirname(__file__))
+basedir = os.path.abspath(os.path.dirname(__file__))
 
 class Config:
-    SECRET_KEY= os.environ.get("SECRET_KEY","dev-secret_change-me")
-
-    SQLALCHEMY_DATABASE_URI="sqlite:///" + os.path.join(basedir, "urls.db")
-
-    SQLALCHEMY_TRACH_MODIFICATIONS=False
+    SECRET_KEY = os.environ.get("SECRET_KEY", "dev-secret-change-me")
+    SQLALCHEMY_DATABASE_URI = os.environ.get(
+        "DATABASE_URL", "sqlite:///" + os.path.join(basedir, "urls.db")
+    )
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+    BASE_URL = os.environ.get("BASE_URL", "")

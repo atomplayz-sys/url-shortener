@@ -3,3 +3,4 @@ flask-sqlalchemy
 validators
 python-dotenv
 gunicorn
+psycopg2-binary
